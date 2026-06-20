@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NEON TETRIS // SYNTHWAVE EDITION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Synthwave Background Elements -->
+  <div class="synth-bg">
+    <div class="grid-lines"></div>
+    <div class="neon-sun"></div>
+    <div class="bg-glow"></div>
+  </div>
+
+  <div class="game-container">
+    <header class="game-header">
+      <div class="title-glow-container">
+        <h1 class="game-title">NEON TETRIS</h1>
+        <p class="game-subtitle">SYNTHWAVE EDITION</p>
+      </div>
+      <div class="audio-controls">
+        <button id="bgm-toggle" class="icon-btn" title="Toggle Music">
+          <svg viewBox="0 0 24 24" width="24" height="24">
+            <path id="bgm-icon" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="sfx-toggle" class="icon-btn" title="Toggle SFX">
+          <svg viewBox="0 0 24 24" width="24" height="24">
+            <path id="sfx-icon" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <!-- Left Column: Hold Queue & Controls -->
+      <aside class="side-panel left-panel">
+        <div class="glass-card hold-card">
+          <h2 class="panel-label">HOLD</h2>
+          <div class="canvas-container small-canvas">
+            <canvas id="hold-canvas" width="100" height="100"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card controls-card">
+          <h2 class="panel-label">CONTROLS</h2>
+          <ul class="controls-list">
+            <li><span class="key">←</span><span class="key">→</span>Move</li>
+            <li><span class="key">↑</span>Rotate</li>
+            <li><span class="key">↓</span>Soft Drop</li>
+            <li><span class="key">Space</span>Hard Drop</li>
+            <li><span class="key">C</span> / <span class="key">Shift</span>Hold</li>
+            <li><span class="key">P</span> / <span class="key">Esc</span>Pause</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Center Column: Main Game Board -->
+      <main class="main-board-wrapper">
+        <div class="board-border">
+          <div class="canvas-container main-canvas">
+            <canvas id="game-canvas" width="300" height="600"></canvas>
+            
+            <!-- Game Over, Start, Pause Overlays -->
+            <div id="overlay" class="game-overlay show">
+              <!-- Start Screen -->
+              <div id="start-screen" class="overlay-content">
+                <h2 class="overlay-title">READY PLAYER ONE</h2>
+                <p class="overlay-desc">Use arrow keys or WASD to control blocks. Press SPACE to instantly drop.</p>
+                <button id="start-btn" class="glow-btn">START GAME</button>
+              </div>
+
+              <!-- Pause Screen -->
+              <div id="pause-screen" class="overlay-content hidden">
+                <h2 class="overlay-title">GAME PAUSED</h2>
+                <p class="overlay-desc">Take a breath. Ready to jump back in?</p>
+                <button id="resume-btn" class="glow-btn">RESUME GAME</button>
+              </div>
+
+              <!-- Game Over Screen -->
+              <div id="game-over-screen" class="overlay-content hidden">
+                <h2 class="overlay-title error-glow">GAME OVER</h2>
+                <div class="game-over-stats">
+                  <p>Final Score: <span id="final-score" class="highlight-text">0</span></p>
+                  <p>Level Reached: <span id="final-level" class="highlight-text">1</span></p>
+                </div>
+                <button id="restart-btn" class="glow-btn">PLAY AGAIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Column: Stats & Next Queue -->
+      <aside class="side-panel right-panel">
+        <div class="glass-card stats-card">
+          <div class="stat-group">
+            <div class="stat-label">SCORE</div>
+            <div id="score" class="stat-value">000,000</div>
+          </div>
+          <div class="stat-group">
+            <div class="stat-label">LEVEL</div>
+            <div id="level" class="stat-value">1</div>
+          </div>
+          <div class="stat-group">
+            <div class="stat-label">LINES</div>
+            <div id="lines" class="stat-value">0</div>
+          </div>
+          <div class="stat-group">
+            <div class="stat-label">BEST</div>
+            <div id="high-score" class="stat-value">000,000</div>
+          </div>
+        </div>
+
+        <div class="glass-card next-card">
+          <h2 class="panel-label">NEXT</h2>
+          <div class="canvas-container small-canvas">
+            <canvas id="next-canvas" width="100" height="100"></canvas>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Virtual Controls -->
+    <div class="mobile-controls">
+      <div class="control-row">
+        <button id="btn-hold" class="control-btn accent-btn">HOLD</button>
+        <button id="btn-rotate" class="control-btn accent-btn">ROTATE</button>
+      </div>
+      <div class="control-pad-row">
+        <button id="btn-left" class="control-btn dpad-btn">←</button>
+        <button id="btn-drop" class="control-btn dpad-btn">DROP</button>
+        <button id="btn-right" class="control-btn dpad-btn">→</button>
+      </div>
+      <div class="control-row">
+        <button id="btn-down" class="control-btn wide-btn">SOFT DROP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio synthesiser -->
+  <script src="sound.js"></script>
+  <!-- Game engine -->
+  <script src="app.js"></script>
+</body>
+</html>
